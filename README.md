@@ -1,115 +1,108 @@
 # 🇨🇳 China LLM API Gateway
 
-> A comprehensive comparison and unified access guide for Chinese large language model APIs — 10x cheaper than OpenAI.
+> Call Chinese LLMs — DeepSeek, Qwen, GLM, Doubao, MiniMax, Kimi — from anywhere. One OpenAI-compatible endpoint, USD billing, English docs.
 
-## Why this exists
+China produces a large share of the world's LLM token consumption, and its open-weight and hosted models are consistently competitive on price. For developers outside China the friction is not the models — it is access: documentation in Chinese, Alipay/WeChat-only payment, geo-restricted endpoints, and RMB pricing.
 
-China now produces 61% of global LLM token consumption. DeepSeek, Qwen, GLM, and Doubao consistently rank in the global top 10. But for developers outside China, accessing these models is painful:
-
-- ❌ No English documentation
-- ❌ No international payment (Alipay/WeChat only)
-- ❌ Geo-restricted API endpoints
-- ❌ Confusing pricing (RMB vs USD)
-
-This repo solves that. **One guide, all models, English docs.**
+This repo collects the practical path: which models are worth calling, what they cost, and how to reach them with an OpenAI-compatible client.
 
 ---
 
-## 📊 Model Comparison (June 2026)
+## ⚡ One endpoint instead of six
 
-| Model | Provider | Input $/1M tokens | Output $/1M tokens | vs OpenAI | Best For |
-|-------|----------|------------------|-------------------|-----------|----------|
-| **DeepSeek V3** | DeepSeek | $0.35 | $0.52 | 95% cheaper | General purpose, coding |
-| **DeepSeek V4-Flash** | DeepSeek | $0.003 | $0.015 | 99.7% cheaper | High volume, batch processing |
-| **Qwen-Max** | Alibaba | $0.58 | $1.74 | 92% cheaper | Chinese content, multilingual |
-| **GLM-5** | Zhipu AI | $0.87 | $4.05 | 84% cheaper | Complex reasoning |
-| **Doubao Pro** | ByteDance | $0.43 | $0.87 | 95% cheaper | Chat, content generation |
-| **MiniMax M2.5** | MiniMax | $0.45 | $0.90 | 95% cheaper | Creative writing |
+If you do not want to manage a separate account, KYC and payment method for every provider, **AICraft** exposes the same models behind one key and one base URL:
 
-> 💡 All prices are wholesale rates available through aggregation platforms. Direct official pricing is higher.
+| | URL |
+|---|---|
+| International (USD, PayPal or card) | <https://aicraftapi.net> |
+| Mainland China | <https://aicraftapi.com> |
+| API base URL | `https://aicraftapi.net/v1` (mainland: `https://aicraftapi.com/v1`) |
+| Every model, one page each | <https://aicraftapi.net/model-plaza.html> |
+| Full catalogue | <https://aicraftapi.net/models.html> |
+| Live USD pricing | <https://aicraftapi.net/pricing.html> |
+| Machine-readable catalogue | <https://aicraftapi.net/api/catalog.json> |
+| Docs | <https://aicraftapi.net/docs.html> |
+
+The model list is served by `GET /v1/models` for your key. Read the IDs from there rather than from any table, this one included — the catalogue changes.
 
 ---
 
-## ⚡ Quick Start
+## 📊 Model comparison (December 2026)
+
+USD per 1M tokens, from the live catalogue at <https://aicraftapi.net/api/catalog.json>. Prices change; check the pricing page before committing to a budget.
+
+| Model | Model ID | Context | Input $/1M | Output $/1M | Best for |
+|---|---|---:|---:|---:|---|
+| **DeepSeek V4.1 Flash** | `deepseek/deepseek-v4.1-flash` | 1M | 0.32 | 1.28 | High-volume general work, coding |
+| **Qwen3.7 Plus** | `qwen/qwen3.7-plus` | 1M | 0.32 | 1.28 | Multilingual, Chinese content |
+| **GLM-5.3** | `z-ai/glm-5.3` | 1M | 1.28 | 4.48 | Reasoning, agentic workflows |
+| **Doubao Seed 2.1 Pro** | `bytedance/doubao-seed-2-1-pro` | 1.02M | 0.96 | 4.80 | Chat, content generation |
+| **MiniMax M3** | `minimax/minimax-m3` | 1.05M | 0.34 | 1.35 | Long context, creative writing |
+| **Kimi K2.6** | `moonshotai/kimi-k2.6` | 262K | 1.04 | 4.32 | Long documents, coding |
+
+These are a fraction of frontier US model prices. Cheaper tiers exist for most families (for example `deepseek/deepseek-v4-flash-20260731` at 0.16 / 0.64).
+
+---
+
+## ⚡ Quick start
 
 ```bash
-# DeepSeek — works with any OpenAI SDK
-curl https://api.deepseek.com/v1/chat/completions \
-  -H "Authorization: Bearer $DEEPSEEK_API_KEY" \
-  -d '{"model":"deepseek-chat","messages":[{"role":"user","content":"Hello"}]}'
+export AICRAFT_API_KEY="your key"
 
-# Qwen — same format
-curl https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -d '{"model":"qwen-max","messages":[{"role":"user","content":"你好"}]}'
+# 1. See the IDs your key can actually call
+curl https://aicraftapi.net/v1/models \
+  -H "Authorization: Bearer $AICRAFT_API_KEY"
+
+# 2. Call one of them
+curl https://aicraftapi.net/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $AICRAFT_API_KEY" \
+  -d '{"model":"deepseek/deepseek-v4.1-flash",
+       "messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-> All Chinese models follow OpenAI API format. Drop-in replacement — change `base_url` and `model`, zero code changes.
+Any OpenAI SDK works — change the base URL and the model ID, nothing else:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="https://aicraftapi.net/v1", api_key="...")
+print(client.chat.completions.create(
+    model="deepseek/deepseek-v4.1-flash",
+    messages=[{"role": "user", "content": "Hello"}],
+).choices[0].message.content)
+```
+
+Inside mainland China, point the same code at `https://aicraftapi.com/v1`.
 
 ---
 
-## 🚀 How to Get API Access
+## 🚀 Direct access vs a gateway
 
-| Model | Sign Up | Need VPN? | Payment | Free Tier |
-|-------|---------|-----------|---------|-----------|
-| DeepSeek | [platform.deepseek.com](https://platform.deepseek.com) | No | Alipay/WeChat | 5M tokens |
-| Qwen | [dashscope.aliyun.com](https://dashscope.aliyun.com) | No | Alipay | 2M tokens/month |
-| GLM-5 | [open.bigmodel.cn](https://open.bigmodel.cn) | No | WeChat/Alipay | 1M tokens |
-| Doubao | [console.volcengine.com/ark](https://console.volcengine.com/ark) | No | Alipay | 500K tokens |
-| MiniMax | [platform.minimaxi.com](https://platform.minimaxi.com) | No | Alipay | 1M tokens |
+| | Direct from each provider | One gateway (AICraft) |
+|---|---|---|
+| Accounts | One per provider | One |
+| Payment | Alipay / WeChat, RMB | PayPal or card, USD |
+| Docs | Often Chinese-only | English |
+| Model IDs | Different per provider | One OpenAI wire format |
+| Switching models | New SDK/config per provider | Change one string |
 
-> 🇨🇳 All platforms support English UI. No Chinese phone number required for most.
-
----
-
-## 📈 Latency Benchmark (from Singapore)
-
-| Model | TTFT (Time to First Token) | Tokens/sec | Total (100 tokens) |
-|-------|---------------------------|------------|---------------------|
-| DeepSeek V3 | 380ms | 85 t/s | 1.5s |
-| DeepSeek V4-Flash | 120ms | 240 t/s | 0.5s |
-| Qwen-Max | 450ms | 65 t/s | 2.0s |
-| GLM-5 | 520ms | 55 t/s | 2.3s |
-
-> Tested from Singapore (AWS ap-southeast-1). Your latency may vary based on location.
+Direct access is cheaper if you only need one provider and can pay in RMB. A gateway pays for itself once you compare models, need failover, or bill in USD.
 
 ---
 
-## 🔧 Code Examples
+## 🔧 Code examples
 
-- [Python Quick Start](./examples/python/)
-- [Node.js Quick Start](./examples/nodejs/)
-- [LangChain Integration](./examples/langchain/)
-- [LlamaIndex Integration](./examples/llamaindex/)
-
----
-
-## 📦 Video Models (Bonus)
-
-Chinese video generation models are also world-leading:
-
-| Model | Maker | Price | Best For |
-|-------|-------|-------|----------|
-| Kling 3.0 | Kuaishou | ¥0.8/sec | General video, API available |
-| Seedance 2.0 | ByteDance | ¥1/sec | Short drama, 90%+ usability |
-| Wan 2.1 | Alibaba | ¥0.5/sec | VBench #1, 16:9 native |
-
----
-
-## 🛠️ One API to Rule Them All
-
-If you don't want to manage multiple API keys, check out **[AICraft](https://aicraftapi.net)** — a unified API for Chinese and Western models. One key, one endpoint, all models. Inside mainland China, the same API is at <https://aicraftapi.com>.
+Runnable samples — chat, streaming, and the OpenAI SDK — live in **[aicraft-api-samples](https://github.com/BX166/aicraft-api-samples)**.
 
 ---
 
 ## 📝 Contributing
 
-Found a model update? Price change? PR welcome. Let's keep this the definitive guide to Chinese LLM APIs.
+Found a model update or a price change? PRs welcome. Keep the table sourced to the live catalogue rather than to screenshots.
 
 ---
 
-**⭐ Star this repo if you find it useful. It helps more developers discover affordable AI.**
+**⭐ Star this repo if it saves you time. It helps more developers find affordable models.**
 
-*Last updated: June 2026 · Maintained by the AICraft team*
-# china-llm-gateway
-Comprehensive comparison and access guide for Chinese LLM APIs
+*Last updated: 2026-12-09 · Maintained by the AICraft team · <https://aicraftapi.net> · <https://aicraftapi.com>*
