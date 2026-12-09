@@ -97,6 +97,18 @@ Runnable samples — chat, streaming, and the OpenAI SDK — live in **[aicraft-
 
 ---
 
+## 🇨🇳 国内开发者
+
+如果不想分别注册 DeepSeek、通义、智谱、豆包、MiniMax、Kimi 各家账号，国内站提供了同一套 OpenAI 兼容接口：
+
+- 入口：<https://aicraftapi.com>
+- 模型列表：<https://aicraftapi.com/models.html>
+- 文档：<https://aicraftapi.com/docs.html>
+- 定价：<https://aicraftapi.com/pricing.html>
+- 接口地址：`https://aicraftapi.com/v1`
+
+海外用户走 <https://aicraftapi.net>（USD 结算）；两边是同一套协议、同一个 key 体系。
+
 ## 📝 Contributing
 
 Found a model update or a price change? PRs welcome. Keep the table sourced to the live catalogue rather than to screenshots.
